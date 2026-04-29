@@ -41,10 +41,31 @@ Currently the plugin is supporting
 * HTML
 * LaTeX
 * SQL
+* Markdown
 
 Rectangle selections are currently not supported and might lead to
 some weird output you didn't expect -- just don't try it if you have
 heart issues or working on an important document :)
+
+Markdown
+^^^^^^^^
+
+Markdown tables use pipe characters to separate columns. The first line
+is treated as header and a separator line with dashes is automatically
+inserted after the header row.
+
+A tabulator separated list as e.g.
+
+|	Header1	Header2
+|	Value1	Value2
+|	Value3	Value4
+
+will be transformed to
+
+|	| Header1 | Header2 |
+|	|---|---|
+|	| Value1 | Value2 |
+|	| Value3 | Value4 |
 
 HTML
 ^^^^

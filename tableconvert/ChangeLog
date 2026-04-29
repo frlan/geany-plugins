@@ -1,3 +1,8 @@
+2026-04-29  Frank Lanitz  <frank@geany.org>
+
+ * Added support for converting to Markdown tables
+
+
 2014-10-20  Frank Lanitz  <frank@frank.uvena.de>
 
  * Adding support for DokuWiki

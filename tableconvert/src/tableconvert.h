@@ -47,13 +47,12 @@ typedef struct {
 	const gchar *header_columnsplit;
 	const gchar *header_linestart;
 	const gchar *header_lineend;
+	const gchar *header_separator;
 	const gchar *body_start;
 	const gchar *body_end;
 	const gchar *columnsplit;
 	const gchar *linestart;
 	const gchar *lineend;
-	/* linesplit should keep empty until you really need some special
-	 * logic there. */
 	const gchar *linesplit;
 	const gchar *end;
 } TableConvertRule;
@@ -63,6 +62,7 @@ enum {
 	TC_HTML,
 	TC_SQL,
 	TC_DOKUWIKI,
+	TC_MARKDOWN,
 	TC_END
 };
 

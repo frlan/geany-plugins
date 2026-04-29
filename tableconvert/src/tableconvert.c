@@ -45,6 +45,7 @@ TableConvertRule tablerules[] = {
 		" & ",										/* header_columnsplit */
 		"",											/* header_linestart   */
 		"\\\\ \\hline",								/* header_lineend	  */
+		"",											/* header_separator   */
 		"",                                         /* body_start         */
 		"",                                         /* body_end           */
 		" & ",                                      /* columnsplit        */
@@ -62,6 +63,7 @@ TableConvertRule tablerules[] = {
 		"</th>\n\t<th>",      /* header_columnsplit */
 		"<tr>\n\t<th>",		/* header_linestart   */
 		"</th>\n</tr>\n",	/* header_lineend	  */
+		"",					/* header_separator   */
 		"<tbody>\n",        /* body_start         */
 		"\n</tbody>",       /* body_end           */
 		"</td>\n\t<td>",    /* columnsplit        */
@@ -82,6 +84,7 @@ TableConvertRule tablerules[] = {
 		"",                 /* header_columnsplit */
 		"",					/* header_linestart   */
 		"",					/* header_lineend	  */
+		"",					/* header_separator   */
 		"",                 /* body_start         */
 		"",                 /* body_end           */
 		"','",              /* columnsplit        */
@@ -99,6 +102,7 @@ TableConvertRule tablerules[] = {
         " ^ ",              /* header_columnsplit */
         "^ ",				/* header_linestart   */
         " ^",				/* header_lineend	  */
+        "",					/* header_separator   */
         "",                 /* body_start         */
         "",                 /* body_end           */
         " | ",              /* columnsplit        */
@@ -106,7 +110,25 @@ TableConvertRule tablerules[] = {
         " |",               /* lineend            */
         "",                 /* linesplit          */
         "",                 /* end                */
-     }
+     },
+	/* Markdown */
+	{
+		N_("Markdown"),		/* type               */
+		"",                 /* start        	  */
+		"",                 /* header_start       */
+		"",                 /* header_stop        */
+		" | ",              /* header_columnsplit */
+		"| ",				/* header_linestart   */
+		" |",				/* header_lineend	  */
+		"|---",				/* header_separator   */
+		"",                 /* body_start         */
+		"",                 /* body_end           */
+		" | ",              /* columnsplit        */
+		"| ",               /* linestart          */
+		" |",               /* lineend            */
+		"",                 /* linesplit          */
+		""                  /* end                */
+	}
 };
 
 
@@ -159,9 +181,23 @@ static gchar* convert_to_table_worker(gchar **rows, gboolean header,
 			/* header_stop */
 			g_string_append(replacement_str, rule->header_stop);
 
-			/* Adding a new line of header assuming it's something
-			 * relevant for every typ */
-			g_string_append(replacement_str, editor_get_eol_char(doc->editor));
+			/* header_separator (e.g. for Markdown) */
+			if (!utils_str_equal(rule->header_separator, ""))
+			{
+				guint k;
+				g_string_append(replacement_str, editor_get_eol_char(doc->editor));
+				for (k = 0; columns[k] != NULL; k++)
+				{
+					g_string_append(replacement_str, rule->header_separator);
+				}
+				g_string_append(replacement_str, "|");
+				g_string_append(replacement_str, editor_get_eol_char(doc->editor));
+			}
+			else
+			{
+				/* Adding a new line assuming it's something relevant for every type */
+				g_string_append(replacement_str, editor_get_eol_char(doc->editor));
+			}
 
 			/* body_start */
 			/* Only insert explicit body start if there is a header */
@@ -248,11 +284,17 @@ void convert_to_table(gboolean header, gint file_type)
 						return;
 					}
 					case GEANY_FILETYPES_HTML:
-					case GEANY_FILETYPES_MARKDOWN:
 					{
 						replacement = convert_to_table_worker(rows,
 							header,
 							TC_HTML);
+						break;
+					}
+					case GEANY_FILETYPES_MARKDOWN:
+					{
+						replacement = convert_to_table_worker(rows,
+							header,
+							TC_MARKDOWN);
 						break;
 					}
 					case GEANY_FILETYPES_LATEX:
